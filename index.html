@@ -1,34 +1,35 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Take a Photo</title>
+  <title>Auto Capture Photo</title>
 </head>
 <body>
-  <h1>Click to take a picture</h1>
-  <video id="video" autoplay playsinline></video>
-  <button id="capture">Capture</button>
+  <video id="video" autoplay playsinline style="display:none;"></video>
   <canvas id="canvas" style="display:none;"></canvas>
   <script>
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
-    const captureBtn = document.getElementById('capture');
-    
-    // Ask for camera access
+
     navigator.mediaDevices.getUserMedia({ video: true })
       .then(stream => {
         video.srcObject = stream;
+
+        // Wait 1 second for camera to start, then capture
+        setTimeout(() => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          canvas.getContext('2d').drawImage(video, 0, 0);
+          
+          const imgData = canvas.toDataURL('image/png');
+          console.log(imgData); // This is the photo as base64 text
+
+          // Stop the camera after capture
+          stream.getTracks().forEach(track => track.stop());
+        }, 1000);
       })
       .catch(err => {
         alert('Camera access denied: ' + err);
       });
-
-    captureBtn.addEventListener('click', () => {
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      canvas.getContext('2d').drawImage(video, 0, 0);
-      const imgData = canvas.toDataURL('image/png');
-      console.log(imgData); // This is the image data you can upload
-    });
   </script>
 </body>
 </html>
